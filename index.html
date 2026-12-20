@@ -123,35 +123,6 @@
             width: 100% !important;
             height: 100% !important;
         }
-
-
-        /* 2026 UX refresh: compact navigation, readable vocabulary cards, writing workspace. */
-        [data-tab="games"], #tab-games, button[onclick="switchTab('games')"] { display: none !important; }
-        #tab-custom .bg-white.rounded-3xl.border.border-paperBorder.p-4.sm\:p-6.shadow-sm.space-y-4 { box-shadow: 0 8px 28px rgba(38,33,27,.045); }
-        #customWordsGrid { align-items: stretch; }
-        #customWordsGrid > div { min-height: 112px; padding: 15px; border-radius: 18px; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
-        #customWordsGrid > div:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(38,33,27,.055); }
-        #customDetailSearch { min-height: 42px; }
-        #customChunksBar { padding-top: 2px; }
-        #customChunksBar button { min-height: 32px; padding-inline: 12px; }
-        #studyWorkspace > .bg-white.rounded-3xl { gap: 16px; }
-        #studyWorkspace #hanziMultiPadContainer { min-height: 230px; gap: 16px; padding: 10px 0 14px; }
-        #studyWorkspace #hanziMultiPadContainer > * { max-width: min(42vw, 230px); }
-        #studyWorkspace #freeModeControlsBar { padding: 8px 10px; border: 1px solid #E5DDD0; border-radius: 16px; background: #FAF6EE; }
-        #studyWorkspace #freeModeControlsBar button, #studyWorkspace #freeModeControlsBar label { min-height: 36px; }
-        #studyWorkspace #studyStrokeProgress, #studyWorkspace #studyMistakeCount { font-variant-numeric: tabular-nums; }
-        #studyWorkspace #detailExamplesList > div { border-radius: 14px; }
-        #studyWorkspace #inlineExampleForm input { min-height: 42px; }
-        #studyWorkspace #mnemonicEditInput { min-height: 96px; }
-        @media (max-width: 640px) {
-            #customWordsGrid { grid-template-columns: 1fr !important; }
-            #customWordsGrid > div { min-height: 100px; }
-            #studyWorkspace #hanziMultiPadContainer > * { max-width: 44vw; }
-            #studyWorkspace .flex.flex-wrap.items-center.justify-between.gap-2\.5.pb-3 { align-items: flex-start; }
-            #studyWorkspace #freeModeControlsBar { justify-content: flex-start; }
-            #studyWorkspace #freeModeControlsBar button { flex: 1 1 auto; justify-content: center; }
-        }
-
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
@@ -2853,22 +2824,10 @@
 
                 if (mnemRes.data && mnemRes.data.length) {
                     mnemRes.data.forEach(row => {
-                        if (!row.character || !row.custom_mnemonic_vi) return;
-                        const raw = String(row.custom_mnemonic_vi);
-                        // Versioned envelope keeps both user-authored fields in the existing text column.
-                        if (raw.startsWith('__HTST_V1__')) {
-                            try {
-                                const saved = JSON.parse(raw.slice('__HTST_V1__'.length));
-                                if (typeof saved.mnemonic === 'string' && saved.mnemonic) userState.customMnemonics[row.character] = saved.mnemonic;
-                                if (Array.isArray(saved.examples) && saved.examples.length) {
-                                    userState.customExamples[row.character] = saved.examples.filter(ex => ex && ex.zh).map(ex => ({ zh: String(ex.zh), py: String(ex.py || ''), vi: String(ex.vi || '') }));
-                                }
-                            } catch (e) { userState.customMnemonics[row.character] = raw; }
-                        } else {
-                            userState.customMnemonics[row.character] = raw;
+                        if (row.character && row.custom_mnemonic_vi) {
+                            userState.customMnemonics[row.character] = row.custom_mnemonic_vi;
                         }
                     });
-                    saveLocalState();
                 }
 
                 let listsRes = await supabaseClient
@@ -3016,27 +2975,30 @@
         }
 
         async function syncMnemonicToSupabase(glyph, mnemonicText) {
-            if (!supabaseClient || !currentUser || !glyph) return false;
-            const envelope = '__HTST_V1__' + JSON.stringify({
-                mnemonic: String(mnemonicText || ''),
-                examples: (userState.customExamples?.[glyph] || []).filter(ex => ex && ex.zh).map(ex => ({ zh: ex.zh, py: ex.py || '', vi: ex.vi || '' }))
-            });
-            const payload = { user_id: currentUser.id, character: glyph, custom_mnemonic_vi: envelope };
+            if (!supabaseClient || !currentUser || !glyph) return;
+            const payload = {
+                user_id: currentUser.id,
+                character: glyph,
+                custom_mnemonic_vi: mnemonicText
+            };
             try {
-                const { error } = await supabaseClient.from('user_mnemonics').upsert(payload, { onConflict: 'user_id,character' });
-                if (!error) return true;
-                const { data: existing, error: lookupError } = await supabaseClient.from('user_mnemonics').select('id')
-                    .eq('user_id', currentUser.id).eq('character', glyph).limit(1);
-                if (lookupError) throw lookupError;
-                const result = existing?.length
-                    ? await supabaseClient.from('user_mnemonics').update(payload).eq('id', existing[0].id)
-                    : await supabaseClient.from('user_mnemonics').insert(payload);
-                if (result.error) throw result.error;
-                return true;
-            } catch (e) {
-                console.error('Không thể đồng bộ dữ liệu ghi nhớ/ví dụ:', e);
-                return false;
-            }
+                const { error } = await supabaseClient
+                    .from('user_mnemonics')
+                    .upsert(payload, { onConflict: 'user_id,character' });
+                if (error) {
+                    const { data: existing } = await supabaseClient
+                        .from('user_mnemonics')
+                        .select('id')
+                        .eq('user_id', currentUser.id)
+                        .eq('character', glyph)
+                        .limit(1);
+                    if (existing && existing.length > 0) {
+                        await supabaseClient.from('user_mnemonics').update(payload).eq('id', existing[0].id);
+                    } else {
+                        await supabaseClient.from('user_mnemonics').insert(payload);
+                    }
+                }
+            } catch (e) {}
         }
 
         async function syncCustomItemExamplesToSupabase(listId, wordText, examples) {
@@ -3056,117 +3018,8 @@
            5. ĐIỀU HƯỚNG TAB & TRANG TỔNG QUAN (DASHBOARD)
         ========================================================================= */
         let lastCustomTabAutoRefreshAt = 0;
-        const APP_VIEW_STATE_KEY = 'hanzi_mastery_view_state_v1';
-        let pendingRestoreView = null;
-        let isRestoringAppView = false;
-
-        // Chỉ lưu trạng thái điều hướng của tab hiện tại; không lưu thông tin đăng nhập / khóa Supabase.
-        function persistCurrentViewState(extra = {}) {
-            if (isRestoringAppView) return;
-            try {
-                const context = activeLessonContext;
-                const viewState = {
-                    version: 1,
-                    tab: activeTab,
-                    selectedHskLevel,
-                    activeCustomListId,
-                    customDetailChunk,
-                    customDetailPage,
-                    customDetailQuery,
-                    quickStudyDraft: document.getElementById('quickStudyInput')?.value || '',
-                    studyMode: currentStudyMode,
-                    gridType: currentGridType,
-                    review: { char: activeSrsCard?.char || '', allMode: !!srsPracticeAllMode },
-                    study: context ? {
-                        type: context.type || 'quick',
-                        lessonId: context.lessonId || null,
-                        listId: context.listId || null,
-                        chunk: context.chunk ?? -1,
-                        index: context.index ?? 0,
-                        word: currentWordText || context.items?.[context.index]?.char || ''
-                    } : null,
-                    studyWorkspaceVisible: !document.getElementById('studyWorkspace')?.classList.contains('hidden'),
-                    scrollY: window.scrollY || 0,
-                    ...extra
-                };
-                sessionStorage.setItem(APP_VIEW_STATE_KEY, JSON.stringify(viewState));
-            } catch (e) { /* Storage có thể bị chặn trong chế độ riêng tư; ứng dụng vẫn hoạt động bình thường. */ }
-        }
-
-        function restoreAppViewAfterReload() {
-            const state = pendingRestoreView;
-            if (!state || state.version !== 1) { isRestoringAppView = false; return; }
-            isRestoringAppView = true;
-            try {
-                selectedHskLevel = Number(state.selectedHskLevel) || 1;
-                activeCustomListId = state.activeCustomListId || null;
-                customDetailChunk = Number.isFinite(Number(state.customDetailChunk)) ? Number(state.customDetailChunk) : -1;
-                customDetailPage = Math.max(1, Number(state.customDetailPage) || 1);
-                customDetailQuery = String(state.customDetailQuery || '');
-                const quickDraft = document.getElementById('quickStudyInput');
-                if (quickDraft) quickDraft.value = String(state.quickStudyDraft || '');
-
-                const tab = ['dashboard', 'roadmap', 'custom', 'study', 'review'].includes(state.tab) ? state.tab : 'dashboard';
-                if (tab === 'study' && state.study && state.studyWorkspaceVisible !== false) {
-                    const study = state.study;
-                    let restored = false;
-                    if (study.type === 'custom' && study.listId) {
-                        const list = (userState.customLists || []).find(l => String(l.id) === String(study.listId));
-                        if (list?.items?.length) {
-                            const originalIndex = Math.max(0, list.items.findIndex(it => String(it.char) === String(study.word)));
-                            startCustomNotebookStudy(list.id, study.chunk ?? -1, originalIndex >= 0 ? originalIndex : (study.index || 0));
-                            restored = true;
-                        }
-                    } else if (study.type === 'roadmap' && study.lessonId) {
-                        const found = findLessonById(study.lessonId);
-                        if (found?.lesson?.items?.length) {
-                            const idx = Math.max(0, found.lesson.items.findIndex(it => String(it.char) === String(study.word)));
-                            startRoadmapLesson(study.lessonId, idx >= 0 ? idx : (study.index || 0));
-                            restored = true;
-                        }
-                    } else if (study.word) {
-                        openSingleQuickWord(study.word);
-                        restored = true;
-                    }
-                    if (!restored) switchTab('study');
-                    if (restored) {
-                        if (['watch', 'practice', 'free'].includes(state.studyMode)) setStudyMode(state.studyMode);
-                        if (['mizi', 'tianzi', 'huigong'].includes(state.gridType)) {
-                            changeGridType(state.gridType);
-                            const gridSelect = document.getElementById('gridTypeSelect');
-                            if (gridSelect) gridSelect.value = state.gridType;
-                        }
-                    }
-                } else {
-                    switchTab(tab, { keepWorkspace: true });
-                    if (tab === 'review' && state.review) {
-                        if (state.review.allMode) practiceAllSrsCardsEarly();
-                        const reviewIndex = srsQueue.findIndex(card => String(card.char) === String(state.review.char || ''));
-                        if (reviewIndex > 0) {
-                            srsQueue = srsQueue.slice(reviewIndex).concat(srsQueue.slice(0, reviewIndex));
-                            renderNextSrsCard();
-                        }
-                    }
-                    if (tab === 'custom') {
-                        const search = document.getElementById('customDetailSearch');
-                        if (search) search.value = customDetailQuery;
-                        const list = getActiveCustomList();
-                        if (list) renderCustomNotebookDetail(list);
-                    }
-                }
-                requestAnimationFrame(() => window.scrollTo(0, Math.max(0, Number(state.scrollY) || 0)));
-            } catch (e) {
-                console.warn('Không thể khôi phục trạng thái trang:', e);
-                switchTab('dashboard');
-            } finally {
-                isRestoringAppView = false;
-                persistCurrentViewState();
-            }
-        }
 
         function switchTab(tab, options = {}) {
-            // Games are temporarily disabled; keep legacy game code/data intact.
-            if (tab === 'games') tab = 'dashboard';
             if (activeTab === 'games' && tab !== 'games') {
                 stopMonsterGameLoop();
             }
@@ -3202,7 +3055,6 @@
             } else if (tab === 'games') {
                 renderGamesHub();
             }
-            persistCurrentViewState();
         }
 
         function getDueSrsCards() {
@@ -3307,7 +3159,6 @@
         function selectHskLevel(level) {
             selectedHskLevel = Number(level);
             renderRoadmapView();
-            persistCurrentViewState();
         }
 
         function renderRoadmapView() {
@@ -3516,13 +3367,11 @@
             const searchEl = document.getElementById('customDetailSearch');
             if (searchEl) searchEl.value = '';
             renderCustomTab();
-            persistCurrentViewState();
         }
 
         function closeCustomNotebookDetail() {
             activeCustomListId = null;
             renderCustomTab();
-            persistCurrentViewState();
         }
 
         function handleCustomDetailSearch() {
@@ -3530,7 +3379,6 @@
             customDetailPage = 1;
             const activeList = getActiveCustomList();
             if (activeList) renderCustomNotebookDetail(activeList);
-            persistCurrentViewState();
         }
 
         function selectCustomChunk(chunkIdx) {
@@ -3538,14 +3386,12 @@
             customDetailPage = 1;
             const activeList = getActiveCustomList();
             if (activeList) renderCustomNotebookDetail(activeList);
-            persistCurrentViewState();
         }
 
         function changeCustomDetailPage(page) {
             customDetailPage = Math.max(1, Number(page));
             const activeList = getActiveCustomList();
             if (activeList) renderCustomNotebookDetail(activeList);
-            persistCurrentViewState();
         }
 
         function renderCustomNotebookDetail(list) {
@@ -4177,7 +4023,6 @@
                 word
             };
             saveLocalState();
-            persistCurrentViewState();
 
             // Cập nhật thanh ngữ cảnh & chip danh sách từ
             const ctxLabel = document.getElementById('studyContextLabel');
@@ -4269,7 +4114,6 @@
             currentStudyMode = mode;
             updateStudyModeButtonsUi();
             buildCurrentWritingSurface();
-            persistCurrentViewState();
         }
 
         function changeGridType(type) {
@@ -4279,7 +4123,6 @@
                 el.classList.remove('grid-bg-mizi', 'grid-bg-tianzi', 'grid-bg-huigong');
                 el.classList.add(cls);
             });
-            persistCurrentViewState();
         }
 
         function computePadSize(charCount) {
@@ -5402,16 +5245,16 @@
             }
         }
 
-        async function saveCustomMnemonic() {
+        function saveCustomMnemonic() {
             const ch = currentWordChars[activeWordCharIdx] || currentWordChars[0];
             const val = (document.getElementById('mnemonicEditInput')?.value || '').trim();
             if (!ch) return;
             if (val) userState.customMnemonics[ch] = val;
             else delete userState.customMnemonics[ch];
             saveLocalState();
+            syncMnemonicToSupabase(ch, val);
             renderCharacterDetails(ch);
-            const synced = await syncMnemonicToSupabase(ch, val);
-            showToast(supabaseClient && currentUser && !synced ? 'Đã lưu trên thiết bị; đồng bộ CSDL thất bại. Vui lòng kiểm tra quyền truy cập.' : 'Đã lưu câu chuyện ghi nhớ!', synced || !supabaseClient || !currentUser ? 'success' : 'error');
+            showToast('Đã lưu câu chuyện ghi nhớ!', 'success');
         }
 
         function getWordExamples(word) {
@@ -5512,15 +5355,12 @@
             }
 
             saveLocalState();
-            const exampleOwner = currentWordText;
-            const mnemonic = userState.customMnemonics?.[exampleOwner] || '';
-            const synced = await syncMnemonicToSupabase(exampleOwner, mnemonic);
             document.getElementById('inlineExZh').value = '';
             document.getElementById('inlineExPy').value = '';
             document.getElementById('inlineExVi').value = '';
             toggleInlineExampleForm(false);
             renderExamplesSection();
-            showToast(supabaseClient && currentUser && !synced ? 'Ví dụ đã lưu trên thiết bị nhưng chưa đồng bộ CSDL.' : 'Đã lưu câu ví dụ!', synced || !supabaseClient || !currentUser ? 'success' : 'error');
+            showToast('Đã thêm câu ví dụ mới!', 'success');
         }
 
         async function deleteInlineExample(customIdx) {
@@ -5542,10 +5382,8 @@
                 currentWordMeta.examples = currentWordMeta.examples.filter(ex => ex.zh !== removed.zh);
             }
             saveLocalState();
-            const exampleOwner = currentWordText;
-            const synced = await syncMnemonicToSupabase(exampleOwner, userState.customMnemonics?.[exampleOwner] || '');
             renderExamplesSection();
-            showToast(supabaseClient && currentUser && !synced ? 'Đã xóa trên thiết bị; đồng bộ CSDL thất bại.' : 'Đã xóa câu ví dụ.', synced || !supabaseClient || !currentUser ? 'info' : 'error');
+            showToast('Đã xóa câu ví dụ.', 'info');
         }
 
         /* =========================================================================
@@ -6039,35 +5877,13 @@
             }
         });
 
-        // Ghi nhớ vị trí cuộn và các trường tìm kiếm đang dùng để F5 không làm mất ngữ cảnh.
-        let viewStateScrollRaf = 0;
-        window.addEventListener('scroll', () => {
-            if (viewStateScrollRaf) return;
-            viewStateScrollRaf = requestAnimationFrame(() => {
-                viewStateScrollRaf = 0;
-                persistCurrentViewState();
-            });
-        }, { passive: true });
-        window.addEventListener('pagehide', () => persistCurrentViewState());
-        document.addEventListener('input', (event) => {
-            const el = event.target;
-            if (!el?.id || !el.closest('.tab-panel')) return;
-            if (['authEmailInput', 'authPasswordInput', 'sbUrlInput', 'sbKeyInput'].includes(el.id)) return;
-            persistCurrentViewState();
-        });
-
-        // Khởi động ứng dụng và khôi phục đúng màn hình đang mở sau khi dữ liệu tài khoản đã tải xong.
+        // Khởi động toàn bộ ứng dụng sau khi tải xong tài liệu
         window.onload = function () {
             loadLocalState();
-            try {
-                const rawView = sessionStorage.getItem(APP_VIEW_STATE_KEY);
-                pendingRestoreView = rawView ? JSON.parse(rawView) : null;
-            } catch (e) { pendingRestoreView = null; }
-            isRestoringAppView = true;
             applyDisplayPrefsToInputs();
             renderAllViews();
             switchTab('dashboard');
-            Promise.resolve(initSupabaseFromStorage()).finally(() => restoreAppViewAfterReload());
+            initSupabaseFromStorage();
         };
     </script>
 </body>
