@@ -62,42 +62,40 @@
             -webkit-touch-callout: none;
         }
 
-        /* Lưới ô luyện viết Mễ tự cách (米) */
+        /* Lưới ô luyện viết: Mễ (米) / Điền (田) / Hồi cung (回) */
         .grid-bg-mizi {
-            background-color: #FFFEFA;
+            background-color: #F8F6F2;
             background-image:
-                linear-gradient(to right, rgba(200, 62, 55, 0.14) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(200, 62, 55, 0.14) 1px, transparent 1px),
-                linear-gradient(45deg, transparent calc(50% - 0.6px), rgba(200, 62, 55, 0.12) calc(50% - 0.6px), rgba(200, 62, 55, 0.12) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
-                linear-gradient(-45deg, transparent calc(50% - 0.6px), rgba(200, 62, 55, 0.12) calc(50% - 0.6px), rgba(200, 62, 55, 0.12) calc(50% + 0.6px), transparent calc(50% + 0.6px));
-            background-size: 50% 50%, 50% 50%, 100% 100%, 100% 100%;
-            background-position: center center;
+                linear-gradient(to right, transparent 49.6%, rgba(200, 62, 55, 0.22) 49.6%, rgba(200, 62, 55, 0.22) 50.4%, transparent 50.4%),
+                linear-gradient(to bottom, transparent 49.6%, rgba(200, 62, 55, 0.22) 49.6%, rgba(200, 62, 55, 0.22) 50.4%, transparent 50.4%),
+                linear-gradient(to top right, transparent 49.6%, rgba(200, 62, 55, 0.14) 49.6%, rgba(200, 62, 55, 0.14) 50.4%, transparent 50.4%),
+                linear-gradient(to bottom right, transparent 49.6%, rgba(200, 62, 55, 0.14) 49.6%, rgba(200, 62, 55, 0.14) 50.4%, transparent 50.4%);
         }
-
-        /* Lưới ô Điền tự cách (田) */
         .grid-bg-tianzi {
-            background-color: #FFFEFA;
+            background-color: #F8F6F2;
             background-image:
-                linear-gradient(to right, transparent calc(50% - 0.6px), rgba(200, 62, 55, 0.2) calc(50% - 0.6px), rgba(200, 62, 55, 0.2) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
-                linear-gradient(to bottom, transparent calc(50% - 0.6px), rgba(200, 62, 55, 0.2) calc(50% - 0.6px), rgba(200, 62, 55, 0.2) calc(50% + 0.6px), transparent calc(50% + 0.6px));
+                linear-gradient(to right, transparent 49.6%, rgba(200, 62, 55, 0.25) 49.6%, rgba(200, 62, 55, 0.25) 50.4%, transparent 50.4%),
+                linear-gradient(to bottom, transparent 49.6%, rgba(200, 62, 55, 0.25) 49.6%, rgba(200, 62, 55, 0.25) 50.4%, transparent 50.4%);
+        }
+        .grid-bg-huigong {
+            background-color: #F8F6F2;
+            background-image:
+                linear-gradient(to right, transparent 22%, rgba(200, 62, 55, 0.16) 22%, rgba(200, 62, 55, 0.16) 22.6%, transparent 22.6%, transparent 77.4%, rgba(200, 62, 55, 0.16) 77.4%, rgba(200, 62, 55, 0.16) 78%, transparent 78%),
+                linear-gradient(to bottom, transparent 22%, rgba(200, 62, 55, 0.16) 22%, rgba(200, 62, 55, 0.16) 22.6%, transparent 22.6%, transparent 77.4%, rgba(200, 62, 55, 0.16) 77.4%, rgba(200, 62, 55, 0.16) 78%, transparent 78%);
         }
 
-        /* Lưới ô Hồi cung cách (回) */
-        .grid-bg-huigong {
-            background-color: #FFFEFA;
-            background-image:
-                linear-gradient(to right, rgba(200, 62, 55, 0.1) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(200, 62, 55, 0.1) 1px, transparent 1px);
-            background-size: 50% 50%;
-            box-shadow: inset 0 0 0 18% rgba(255, 254, 250, 0), inset 0 0 0 1px rgba(200, 62, 55, 0.15);
+        /* Dấu "·" tự động giữa Hán Việt và cấp độ (chỉ hiện khi cả hai cùng hiển thị) */
+        .info-sep > span:not(.hidden) ~ span:not(.hidden)::before {
+            content: '·';
+            margin: 0 0.45rem 0 0.1rem;
+            color: #6F665B;
         }
-        .grid-bg-huigong::after {
-            content: '';
-            position: absolute;
-            inset: 16%;
-            border: 1px dashed rgba(200, 62, 55, 0.26);
-            pointer-events: none;
-            border-radius: 4px;
+
+        /* Nút công cụ dọc cạnh ô viết: vùng chạm đủ lớn cho ngón tay / Apple Pencil */
+        .pad-tool-btn:focus-visible,
+        .study-mode-btn:focus-visible {
+            outline: 2px solid rgba(200, 62, 55, 0.55);
+            outline-offset: 2px;
         }
 
         /* Thanh cuộn thanh mảnh */
@@ -444,128 +442,138 @@
                 <!-- Dải chip các từ trong bài/chặng đang học -->
                 <div id="studyContextChips" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
 
-                <!-- Thẻ chính khung luyện viết -->
-                <div class="bg-white rounded-3xl border border-paperBorder p-4 sm:p-6 shadow-sm space-y-4">
-                    <!-- Hàng công cụ TRÊN CÙNG: trái = 3 chế độ, phải = Viết lại, Gợi ý nét, Loại ô, Loa, Hiển thị -->
-                    <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-paperBorder/70">
-                        <!-- 3 chế độ -->
-                        <div class="inline-flex items-center bg-paperSoft rounded-xl p-1 border border-paperBorder/70">
-                            <button type="button" data-mode="watch" onclick="setStudyMode('watch')" class="study-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">Xem mẫu</button>
-                            <button type="button" data-mode="practice" onclick="setStudyMode('practice')" class="study-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">Luyện viết</button>
-                            <button type="button" data-mode="free" onclick="setStudyMode('free')" class="study-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">Viết tự do</button>
+                <!-- Thẻ chính khung luyện viết (giao diện mới: 4 phần) -->
+                <div class="bg-white rounded-3xl border border-paperBorder p-4 sm:p-7 shadow-sm flex flex-col gap-5 sm:gap-6">
+
+                    <!-- PHẦN 1: Thanh tùy chỉnh phía trên -->
+                    <div class="pb-4 border-b border-paperBorder flex flex-wrap items-center justify-between gap-3">
+                        <!-- Trái: 3 chế độ dạng pill -->
+                        <div class="inline-flex items-center gap-1 bg-paperSoft p-1 rounded-full" role="tablist" aria-label="Chế độ luyện viết">
+                            <button type="button" role="tab" data-mode="watch" onclick="setStudyMode('watch')" class="study-mode-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition whitespace-nowrap text-inkLight hover:text-ink">Xem mẫu</button>
+                            <button type="button" role="tab" data-mode="practice" onclick="setStudyMode('practice')" class="study-mode-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition whitespace-nowrap text-inkLight hover:text-ink">Luyện viết</button>
+                            <button type="button" role="tab" data-mode="free" onclick="setStudyMode('free')" class="study-mode-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition whitespace-nowrap text-inkLight hover:text-ink">Viết tự do</button>
                         </div>
 
-                        <!-- Góc phải trên cùng: Viết lại, Gợi ý nét, Chọn loại ô, Loa, Hiển thị -->
-                        <div class="flex flex-wrap items-center gap-1.5 relative">
-                            <button type="button" onclick="replayCurrentWord()" class="px-3 py-1.5 rounded-xl bg-paperSoft hover:bg-paperBorder/70 text-ink text-xs font-bold flex items-center gap-1 transition">
+                        <!-- Phải: Viết lại, Gợi ý nét, Loại ô, Loa, Hiển thị -->
+                        <div class="flex flex-wrap items-center gap-2 relative">
+                            <button type="button" onclick="replayCurrentWord()" class="px-3.5 py-1.5 rounded-full bg-paperSoft hover:bg-paperBorder/70 text-ink text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap">
                                 <i class="ph-bold ph-arrow-counter-clockwise"></i><span>Viết lại</span>
                             </button>
-                            <button type="button" onclick="hintActivePad()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1 transition">
+                            <button type="button" onclick="hintActivePad()" class="px-3.5 py-1.5 rounded-full bg-[#FEF9E7] hover:bg-[#FCF3CF] border border-[#F4D06F] text-[#9A6700] text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap">
                                 <i class="ph-bold ph-lightbulb"></i><span>Gợi ý nét</span>
                             </button>
-                            <select id="gridTypeSelect" onchange="changeGridType(this.value)" aria-label="Chọn loại ô luyện viết" class="px-2.5 py-1.5 rounded-xl bg-white border border-paperBorder text-ink text-xs font-bold outline-none focus:border-cinnabar/60 cursor-pointer">
+                            <select id="gridTypeSelect" onchange="changeGridType(this.value)" aria-label="Chọn loại ô luyện viết" class="rounded-full border border-paperBorder bg-white px-3.5 py-1.5 text-xs sm:text-sm font-bold text-ink outline-none focus:border-cinnabar cursor-pointer">
                                 <option value="mizi">Ô Mễ (米)</option>
                                 <option value="tianzi">Ô Điền (田)</option>
                                 <option value="huigong">Ô Hồi (回)</option>
                             </select>
-                            <button type="button" onclick="speakChinese(currentWordText)" title="Nghe phát âm" aria-label="Nghe phát âm" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-cinnabar border border-rose-200/70 flex items-center justify-center transition">
-                                <i class="ph-bold ph-speaker-high text-sm"></i>
+                            <button type="button" onclick="speakChinese(currentWordText)" title="Nghe phát âm" aria-label="Nghe phát âm" class="w-9 h-9 rounded-full bg-[#FDECEC] hover:bg-[#FADADA] text-cinnabar flex items-center justify-center transition shrink-0">
+                                <i class="ph-bold ph-speaker-high text-base"></i>
                             </button>
                             <div class="relative">
-                                <button id="displayMenuBtn" type="button" onclick="toggleDisplayMenu(event)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-paperSoft border border-paperBorder text-ink text-xs font-bold flex items-center gap-1 transition">
+                                <button id="displayMenuBtn" type="button" onclick="toggleDisplayMenu(event)" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-paper border border-paperBorder text-ink text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap">
                                     <i class="ph-bold ph-sliders-horizontal"></i><span>Hiển thị</span>
                                 </button>
                                 <!-- Popover bộ lọc hiển thị (tự đóng khi bấm ra ngoài) -->
-                                <div id="displayMenuPopover" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-2xl border border-paperBorder shadow-xl p-3 z-30 space-y-2.5">
-                                    <label class="flex items-center justify-between text-xs font-semibold text-ink cursor-pointer">
+                                <div id="displayMenuPopover" class="hidden absolute right-0 top-11 z-30 w-48 bg-white rounded-2xl border border-paperBorder shadow-xl p-3.5 space-y-2.5">
+                                    <label class="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-ink">
+                                        <input id="optShowOutline" type="checkbox" checked onchange="saveDisplayPrefs()" class="w-4 h-4 accent-cinnabar rounded">
                                         <span>Nét mờ</span>
-                                        <input id="optShowOutline" type="checkbox" checked onchange="saveDisplayPrefs()" class="w-4 h-4 accent-cinnabar">
                                     </label>
-                                    <label class="flex items-center justify-between text-xs font-semibold text-ink cursor-pointer">
+                                    <label class="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-ink">
+                                        <input id="optShowPinyin" type="checkbox" checked onchange="saveDisplayPrefs()" class="w-4 h-4 accent-cinnabar rounded">
                                         <span>Pinyin</span>
-                                        <input id="optShowPinyin" type="checkbox" checked onchange="saveDisplayPrefs()" class="w-4 h-4 accent-cinnabar">
                                     </label>
-                                    <label class="flex items-center justify-between text-xs font-semibold text-ink cursor-pointer">
+                                    <label class="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-ink">
+                                        <input id="optShowSinoViet" type="checkbox" checked onchange="saveDisplayPrefs()" class="w-4 h-4 accent-cinnabar rounded">
                                         <span>Hán Việt</span>
-                                        <input id="optShowSinoViet" type="checkbox" checked onchange="saveDisplayPrefs()" class="w-4 h-4 accent-cinnabar">
                                     </label>
-                                    <label class="flex items-center justify-between text-xs font-semibold text-ink cursor-pointer">
-                                        <span>Nghĩa Việt</span>
-                                        <input id="optShowMeaning" type="checkbox" checked onchange="saveDisplayPrefs()" class="w-4 h-4 accent-cinnabar">
+                                    <label class="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-ink">
+                                        <input id="optShowMeaning" type="checkbox" checked onchange="saveDisplayPrefs()" class="w-4 h-4 accent-cinnabar rounded">
+                                        <span>Nghĩa tiếng Việt</span>
                                     </label>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Thông tin Pinyin / Hán Việt / Nghĩa / Tiến độ nét -->
-                    <div class="bg-paperSoft/60 rounded-2xl border border-paperBorder/70 p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-inkLight">
-                            <span>Số nét: <strong id="studyStrokeProgress" class="text-ink">0 / 0</strong></span>
-                            <span>Lỗi nét: <strong id="studyMistakeCount" class="text-cinnabar">0</strong></span>
+                    <!-- PHẦN 2: Thông tin từ vựng căn giữa phía trên ô viết (chữ Hán bị ẩn ở chế độ Luyện viết) -->
+                    <div class="flex flex-col items-center text-center gap-1">
+                        <div id="studyPinyin" class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">xiū</div>
+                        <div id="studyHanzi" class="hidden font-hanzi text-2xl sm:text-3xl font-bold text-ink mt-0.5"></div>
+                        <div class="info-sep flex flex-wrap items-center justify-center text-xs sm:text-sm text-inkLight font-medium">
+                            <span id="studySinoViet"></span>
+                            <span id="studyLevelBadge"></span>
                         </div>
-                        <div class="flex flex-col sm:items-end text-left sm:text-right gap-1">
-                            <div class="flex flex-wrap items-center sm:justify-end gap-1.5">
-                                <span id="studyPinyin" class="text-base sm:text-lg font-extrabold text-cinnabar">xiū</span>
-                                <span id="studySinoViet" class="px-2 py-0.5 rounded-md bg-amber-100/80 text-amber-900 text-[11px] font-bold">Hán Việt: HƯU</span>
-                                <span id="studyLevelBadge" class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">HSK 1</span>
+                        <div id="studyMeaning" class="text-base sm:text-lg font-extrabold text-ink pt-0.5">Nghỉ ngơi</div>
+                    </div>
+
+                    <!-- PHẦN 3: Khu vực ô viết (cột 5 nút công cụ bên trái + các ô viết) -->
+                    <div class="flex flex-col items-center gap-3 w-full">
+                        <div class="w-full flex items-start justify-center gap-2 sm:gap-5">
+                            <!-- Cột dọc 5 nút công cụ -->
+                            <div class="flex flex-col items-center gap-1 sm:gap-1.5 pt-1 shrink-0" role="toolbar" aria-label="Công cụ ô viết">
+                                <button type="button" onclick="studyUndo()" title="Hoàn tác nét" aria-label="Hoàn tác nét" class="pad-tool-btn w-11 sm:w-14 py-1.5 rounded-xl hover:bg-paperSoft text-ink flex flex-col items-center gap-0.5 transition active:scale-95">
+                                    <i class="ph-bold ph-arrow-u-up-left text-xl"></i>
+                                    <span class="hidden sm:block text-[10px] font-bold text-inkLight">Hoàn tác</span>
+                                </button>
+                                <button type="button" onclick="studyClearAll()" title="Xóa hết" aria-label="Xóa hết" class="pad-tool-btn w-11 sm:w-14 py-1.5 rounded-xl hover:bg-rose-50 hover:text-cinnabar text-ink flex flex-col items-center gap-0.5 transition active:scale-95">
+                                    <i class="ph-bold ph-trash text-xl"></i>
+                                    <span class="hidden sm:block text-[10px] font-bold text-inkLight">Xóa hết</span>
+                                </button>
+                                <button type="button" onclick="studyToggleCompare()" title="So sánh mẫu" aria-label="So sánh mẫu" class="pad-tool-btn w-11 sm:w-14 py-1.5 rounded-xl hover:bg-amber-50 hover:text-amber-700 text-ink flex flex-col items-center gap-0.5 transition active:scale-95">
+                                    <i class="ph-bold ph-eye text-xl"></i>
+                                    <span class="hidden sm:block text-[10px] font-bold text-inkLight">So mẫu</span>
+                                </button>
+                                <button type="button" onclick="studyPlayOrder()" title="Phát thứ tự nét" aria-label="Phát thứ tự nét" class="pad-tool-btn w-11 sm:w-14 py-1.5 rounded-xl hover:bg-paperSoft text-ink flex flex-col items-center gap-0.5 transition active:scale-95">
+                                    <i class="ph-fill ph-play-circle text-2xl"></i>
+                                    <span class="hidden sm:block text-[10px] font-bold text-inkLight">Thứ tự nét</span>
+                                </button>
+                                <button type="button" onclick="studyCheck()" title="Kiểm tra nét" aria-label="Kiểm tra nét" class="pad-tool-btn w-11 sm:w-14 py-1.5 rounded-xl hover:bg-jadeLight hover:text-jade text-ink flex flex-col items-center gap-0.5 transition active:scale-95">
+                                    <i class="ph-bold ph-check-circle text-xl"></i>
+                                    <span class="hidden sm:block text-[10px] font-bold text-inkLight">Kiểm tra</span>
+                                </button>
                             </div>
-                            <div id="studyMeaning" class="text-sm sm:text-base font-extrabold text-ink">Nghỉ ngơi</div>
+
+                            <!-- Vùng dựng 1 hoặc nhiều ô luyện viết song song -->
+                            <div id="hanziMultiPadContainer" class="flex-1 min-w-0 max-w-4xl flex flex-wrap items-start justify-center gap-3 sm:gap-4 py-1 min-h-[210px]"></div>
+                        </div>
+
+                        <!-- Tùy chọn riêng của chế độ Viết tự do -->
+                        <div id="freeModeControlsBar" class="hidden flex items-center justify-center">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-paperSoft border border-paperBorder text-xs font-bold text-ink cursor-pointer">
+                                <input id="optFreeAutoCheck" type="checkbox" checked onchange="toggleFreeAutoCheck()" class="w-3.5 h-3.5 accent-jade">
+                                <span>Tự kiểm tra khi viết xong</span>
+                            </label>
+                        </div>
+
+                        <!-- Thanh thông báo trạng thái -->
+                        <div id="writeStatusBar" class="hidden bg-paperSoft/90 border border-paperBorder rounded-xl px-4 py-1.5 text-xs sm:text-sm font-semibold text-ink text-center" role="status" aria-live="polite">
+                            <span id="writeStatusText"></span>
                         </div>
                     </div>
 
-                    <!-- Thanh công cụ riêng cho chế độ Viết tự do (TINH GỌN: 1 nút Xoá tất cả) -->
-                    <div id="freeModeControlsBar" class="hidden flex flex-wrap items-center justify-center gap-2">
-                        <button type="button" onclick="undoFreeStroke()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-paperSoft border border-paperBorder text-ink text-xs font-bold flex items-center gap-1 transition">
-                            <i class="ph-bold ph-arrow-u-up-left"></i><span>Hoàn tác</span>
-                        </button>
-                        <button type="button" onclick="clearAllFreePads()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1 transition">
-                            <i class="ph-bold ph-trash"></i><span>Xoá tất cả</span>
-                        </button>
-                        <button id="freeCompareBtn" type="button" onclick="toggleFreeTemplateOverlay()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1 transition">
-                            <i class="ph-bold ph-eye"></i><span>So sánh mẫu</span>
-                        </button>
-                        <button type="button" onclick="animateActiveFreePadOrder()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-paperSoft border border-paperBorder text-ink text-xs font-bold flex items-center gap-1 transition">
-                            <i class="ph-bold ph-play-circle"></i><span>Thứ tự nét</span>
-                        </button>
-                        <button type="button" onclick="checkAllFreePadsManually()" class="px-3.5 py-1.5 rounded-xl bg-jade hover:bg-jade/90 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm">
-                            <i class="ph-bold ph-check-circle"></i><span>Kiểm tra chữ</span>
-                        </button>
-                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-paperSoft border border-paperBorder text-[11px] font-bold text-ink cursor-pointer">
-                            <input id="optFreeAutoCheck" type="checkbox" checked onchange="toggleFreeAutoCheck()" class="w-3.5 h-3.5 accent-jade">
-                            <span>Tự kiểm tra</span>
-                        </label>
-                    </div>
-
-                    <!-- Vùng dựng 1 hoặc nhiều ô luyện viết song song -->
-                    <div id="hanziMultiPadContainer" class="flex flex-wrap items-start justify-center gap-3 sm:gap-4 py-2 min-h-[210px]"></div>
-
-                    <!-- Thanh thông báo trạng thái (mặc định ẨN trong chế độ Viết tự do khi trống) -->
-                    <div id="writeStatusBar" class="hidden bg-paperSoft/90 border border-paperBorder rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-ink text-center">
-                        <span id="writeStatusText"></span>
-                    </div>
-
-                    <!-- Thanh chọn từng chữ đơn khi học từ ghép -->
-                    <div id="multiCharSelectorBar" class="hidden flex flex-wrap items-center justify-center gap-1.5 pt-1">
-                        <span class="text-xs font-semibold text-inkLight mr-1">Xem chi tiết chữ:</span>
-                        <div id="multiCharButtons" class="flex flex-wrap items-center gap-1.5"></div>
-                    </div>
-
-                    <!-- Thanh đáy thẻ viết: trạng thái SRS + nút lưu sổ + Từ tiếp theo -->
-                    <div class="pt-3 border-t border-paperBorder/70 flex flex-wrap items-center justify-between gap-2.5">
-                        <div id="studySrsStatusText" class="text-xs font-semibold text-inkLight">Chưa lưu vào lịch ôn tập</div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="openAddToNotebookModal(currentWordText)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-paperSoft border border-paperBorder text-ink text-xs font-bold flex items-center gap-1 transition">
-                                <i class="ph-bold ph-plus"></i><span>Sổ từ riêng</span>
+                    <!-- PHẦN 4: Thanh hành động phía dưới -->
+                    <div class="pt-4 border-t border-paperBorder flex flex-wrap items-center justify-between gap-3">
+                        <div id="studySrsStatusText" class="text-xs sm:text-sm font-semibold text-inkLight">Chưa lưu vào lịch ôn tập</div>
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                            <button type="button" onclick="openAddToNotebookModal(currentWordText)" class="px-4 py-2 rounded-full bg-white hover:bg-paper border border-paperBorder text-ink text-xs sm:text-sm font-bold transition whitespace-nowrap">
+                                + Sổ từ riêng
                             </button>
-                            <button id="studySaveSrsBtn" type="button" onclick="saveCurrentWordToSrs()" class="px-4 py-2 rounded-xl bg-jade hover:bg-jade/90 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                            <button id="studySaveSrsBtn" type="button" onclick="saveCurrentWordToSrs()" class="px-4 py-2 rounded-full bg-jade hover:bg-[#196350] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap">
                                 <i class="ph-bold ph-bookmark-simple"></i><span>Lưu ôn tập</span>
                             </button>
-                            <button id="nextWordInlineBtn" type="button" onclick="navigateStudyWord(1)" class="hidden px-4 py-2 rounded-xl bg-cinnabar hover:bg-cinnabarDark text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-                                <span>Từ tiếp theo →</span>
+                            <button id="nextWordInlineBtn" type="button" onclick="navigateStudyWord(1)" class="hidden px-4 py-2 rounded-full bg-cinnabar hover:bg-cinnabarDark text-white text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap">
+                                Từ tiếp theo →
                             </button>
                         </div>
                     </div>
+                </div>
+
+                <!-- Chọn từng chữ đơn khi học từ ghép (nằm ngoài vùng viết, ngay trên phần chi tiết) -->
+                <div id="multiCharSelectorBar" class="hidden flex flex-wrap items-center justify-center gap-1.5">
+                    <span class="text-xs font-semibold text-inkLight mr-1">Xem chi tiết chữ:</span>
+                    <div id="multiCharButtons" class="flex flex-wrap items-center gap-1.5"></div>
                 </div>
 
                 <!-- Chi tiết chữ: Bộ thủ & Chiết tự + Mẹo nhớ + Từ đồng nghĩa -->
@@ -4104,10 +4112,74 @@
             document.querySelectorAll('.study-mode-btn').forEach(btn => {
                 const active = btn.dataset.mode === currentStudyMode;
                 btn.className = active
-                    ? 'study-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap bg-white text-cinnabar shadow-sm'
-                    : 'study-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-inkLight hover:text-ink';
+                    ? 'study-mode-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition whitespace-nowrap bg-white text-cinnabar shadow-sm'
+                    : 'study-mode-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition whitespace-nowrap text-inkLight hover:text-ink';
+                btn.setAttribute('aria-selected', active ? 'true' : 'false');
             });
             document.getElementById('freeModeControlsBar')?.classList.toggle('hidden', currentStudyMode !== 'free');
+            updateStudyHanziLabel();
+        }
+
+        // Chữ Hán trong khối thông tin: ẨN ở chế độ "Luyện viết" (để tự nhớ mặt chữ), hiện ở các chế độ còn lại
+        function updateStudyHanziLabel() {
+            const el = document.getElementById('studyHanzi');
+            if (!el) return;
+            el.textContent = currentWordText || '';
+            el.classList.toggle('hidden', currentStudyMode === 'practice' || !currentWordText);
+        }
+
+        /* ---- Cột 5 nút công cụ cạnh ô viết: chỉ gọi lại các hàm sẵn có, không đụng tới dữ liệu ---- */
+        function studyUndo() {
+            if (currentStudyMode === 'free') { undoFreeStroke(); return; }
+            replayCurrentWord();
+            showToast('Đã viết lại từ đầu.', 'info');
+        }
+
+        function studyClearAll() {
+            if (currentStudyMode === 'free') { clearAllFreePads(); return; }
+            replayCurrentWord();
+        }
+
+        function studyToggleCompare() {
+            if (currentStudyMode === 'free') { toggleFreeTemplateOverlay(); return; }
+            if (currentStudyMode === 'watch') {
+                showToast('Ở chế độ Xem mẫu, nét mẫu luôn được hiển thị.', 'info');
+                return;
+            }
+            const chk = document.getElementById('optShowOutline');
+            if (!chk) return;
+            chk.checked = !chk.checked;
+            saveDisplayPrefs();
+            showToast(chk.checked ? 'Đã bật nét mờ.' : 'Đã tắt nét mờ.', 'info');
+        }
+
+        function studyPlayOrder() {
+            if (currentStudyMode === 'free') { animateActiveFreePadOrder(); return; }
+            if (currentStudyMode === 'watch') { animateAllWatchPadsSequentially(wordRenderToken); return; }
+            // Luyện viết: phát mẫu ở ô đang chọn rồi tự khôi phục lại bài kiểm tra
+            const entry = wordWriters[activeWordCharIdx] || wordWriters[0];
+            if (!entry || !entry.writer || entry.unsupported) return;
+            const token = wordRenderToken;
+            try { entry.writer.cancelQuiz(); } catch (e) {}
+            entry.writer.animateCharacter({
+                onComplete: () => {
+                    if (token !== wordRenderToken || currentStudyMode !== 'practice') return;
+                    startPracticeQuizOnEntry(entry, token);
+                    updateStudyStrokeCounter();
+                }
+            });
+        }
+
+        function studyCheck() {
+            if (currentStudyMode === 'free') { checkAllFreePadsManually(); return; }
+            if (currentStudyMode === 'watch') {
+                showToast('Chuyển sang "Luyện viết" hoặc "Viết tự do" để kiểm tra nét.', 'info');
+                return;
+            }
+            const done = wordWriters.length > 0 && wordWriters.every(p => p.completed);
+            setWriteStatus(done
+                ? `Xuất sắc! Bạn đã hoàn thành "${currentWordText}".`
+                : 'Hãy tiếp tục viết theo đúng thứ tự nét nhé! Bấm "Gợi ý nét" nếu cần.', true);
         }
 
         function setStudyMode(mode) {
@@ -4199,13 +4271,7 @@
             const size = computePadSize(currentWordChars.length);
             const gridCls = `grid-bg-${currentGridType}`;
 
-            if (currentStudyMode === 'watch') {
-                setWriteStatus(`Đang phát thứ tự nét chuẩn cho "${currentWordText}".`, true);
-            } else {
-                setWriteStatus(currentWordChars.length > 1
-                    ? `Viết lần lượt từ ô trái sang phải (${currentWordText}).`
-                    : `Đặt bút viết nét đầu tiên cho chữ "${currentWordChars[0]}".`, true);
-            }
+            setWriteStatus('', false);
 
             currentWordChars.forEach((ch, idx) => {
                 const wrapper = document.createElement('div');
